@@ -15,6 +15,13 @@
   - 三种可打断 GPU 翻页动效（仿真翻页 / 丝滑推拉 / 暗房淡融）。
 - **暗房深炭黑 & 柔白画廊双主题**：支持一键切换、红心精选（`F`）与批量导出精选。
 
+## 下载与安装
+
+前往 [GitHub Releases](https://github.com/Acehk1/lumina-gallery/releases/latest) 下载最新版本：
+
+- **安装向导版（推荐）**：下载 `Lumina-Gallery-*-x64.exe` 双击按向导安装（支持自定义安装路径与创建桌面快捷方式）；
+- **免安装绿色版**：下载 `Lumina-Gallery-*-x64.zip` 解压后直接运行 `Lumina Gallery.exe`。
+
 ## 快速开始
 
 ```bash
