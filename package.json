@@ -1,0 +1,62 @@
+{
+  "name": "lumina-gallery",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lumina Gallery — 极简暗房风格的本地高清写真画廊",
+  "main": "main.js",
+  "author": "Lumina",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "45.6.2",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.lumina.gallery",
+    "productName": "Lumina Gallery",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "package.json",
+      "!tests/**/*",
+      "!tests",
+      "!*.md"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Lumina-Gallery-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.photography"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Graphics"
+    }
+  }
+}

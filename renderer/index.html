@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' lumina: data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self';"
+  >
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>Lumina Gallery</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header id="titlebar" class="titlebar">
+      <div class="titlebar-left">
+        <div class="brand" aria-label="Lumina Gallery">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="10.5" stroke="currentColor" stroke-width="1.25" opacity=".5"/>
+              <path d="M16 5.5 21.8 15.8 16 26.5 10.2 15.8 16 5.5Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+              <circle cx="16" cy="16" r="2.25" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-word">LUMINA</span>
+          <span class="brand-caption">GALLERY</span>
+        </div>
+
+        <div class="titlebar-context">
+          <span class="context-divider" aria-hidden="true"></span>
+          <button id="home-btn" class="titlebar-button titlebar-button--label breadcrumb-home" type="button" title="返回陈列架" hidden>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14.5 6.5 9 12l5.5 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 12h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
+            </svg>
+            <span>陈列架</span>
+          </button>
+          <span id="title-breadcrumb-sep" class="breadcrumb-sep" hidden>/</span>
+          <span id="title-folder-name" class="title-folder-name">未打开文件夹</span>
+          <span id="title-progress" class="title-progress" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="titlebar-drag" aria-hidden="true"></div>
+
+      <div class="titlebar-actions">
+        <button id="open-folder-btn" class="titlebar-button titlebar-button--label" type="button" title="打开写真文件夹">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3.5 7.25A1.75 1.75 0 0 1 5.25 5.5h4.1l1.9 2h7.5a1.75 1.75 0 0 1 1.75 1.75v8A1.75 1.75 0 0 1 18.75 19h-13A1.75 1.75 0 0 1 4 17.25v-10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M12 11.25v5m0 0 2-2m-2 2-2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>打开文件夹</span>
+        </button>
+
+        <button id="theme-toggle" class="titlebar-button titlebar-icon-button" type="button" title="切换画廊主题" aria-label="切换画廊主题">
+          <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 14.2A8.25 8.25 0 0 1 9.8 4a8.25 8.25 0 1 0 10.2 10.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.75" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M12 2.75v2M12 19.25v2M21.25 12h-2M4.75 12h-2M18.54 5.46l-1.42 1.42M6.88 17.12l-1.42 1.42M18.54 18.54l-1.42-1.42M6.88 6.88 5.46 5.46" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button id="help-btn" class="titlebar-button titlebar-icon-button help-trigger" type="button" title="操作指引 (?)" aria-label="打开操作指引">
+          <span aria-hidden="true">?</span>
+        </button>
+
+        <span class="window-separator" aria-hidden="true"></span>
+
+        <button id="win-minimize" class="window-button" type="button" title="最小化" aria-label="最小化窗口">
+          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2.5 6.25h7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button id="win-maximize" class="window-button" type="button" title="最大化" aria-label="最大化窗口">
+          <svg class="window-icon window-icon--maximize" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="7" height="7" rx=".7" stroke="currentColor" stroke-width="1"/>
+          </svg>
+          <svg class="window-icon window-icon--restore" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M4 3.25V2.7c0-.25.2-.45.45-.45h4.8c.25 0 .45.2.45.45v4.8c0 .25-.2.45-.45.45h-.55" stroke="currentColor" stroke-width="1"/>
+            <rect x="2.25" y="4.25" width="5.5" height="5.5" rx=".7" stroke="currentColor" stroke-width="1"/>
+          </svg>
+        </button>
+
+        <button id="win-close" class="window-button window-button--close" type="button" title="关闭" aria-label="关闭窗口">
+          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="m3 3 6 6M9 3 3 9" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="app-main" class="app-main">
+      <!-- ── Welcome ─────────────────────────────────────────────────────── -->
+      <section id="welcome-view" class="view welcome-view" aria-labelledby="welcome-title">
+        <div class="welcome-ambient" aria-hidden="true"></div>
+        <div class="welcome-grain" aria-hidden="true"></div>
+
+        <div class="welcome-inner">
+          <p class="welcome-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            PRIVATE PHOTO ATELIER
+          </p>
+
+          <h1 id="welcome-title" class="welcome-title">让照片，安静地发光。</h1>
+          <p class="welcome-subtitle">
+            为本地高清写真准备的私人暗房。不会上传，不打扰画面，只留下光与细节。
+          </p>
+
+          <button id="welcome-open" class="welcome-card" type="button" aria-label="打开写真文件夹">
+            <span class="welcome-card-aura" aria-hidden="true"></span>
+            <span class="welcome-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M4.5 10.5A2.5 2.5 0 0 1 7 8h5.4l2.3 2.6H25a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 25 25.6H7a2.5 2.5 0 0 1-2.5-2.5v-12.6Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+                <path d="M16 14.5v6.25m0 0 2.5-2.5M16 20.75l-2.5-2.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="welcome-card-copy">
+              <span class="welcome-card-title">打开写真文件夹</span>
+              <span class="welcome-card-description">点击选择，或把整个文件夹拖进窗口</span>
+            </span>
+            <span class="welcome-card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M5 12h13m0 0-5-5m5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
+
+          <section id="shelf-section" class="shelf-section" aria-labelledby="shelf-title">
+            <div class="section-heading shelf-heading">
+              <div class="shelf-heading-title">
+                <h2 id="shelf-title">我的陈列架</h2>
+                <span class="section-heading-en">COLLECTION SHELF</span>
+              </div>
+              <div id="shelf-controls" class="shelf-controls" role="group" aria-label="陈列架检索与排序">
+                <div class="shelf-search">
+                  <svg class="shelf-search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4.35" stroke="currentColor" stroke-width="1.2"/>
+                    <path d="m10.35 10.35 2.9 2.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                  </svg>
+                  <input id="shelf-search-input" class="shelf-search-input" type="search" placeholder="搜索陈列架..." autocomplete="off" spellcheck="false" aria-label="搜索陈列架">
+                  <button id="shelf-search-clear" class="shelf-search-clear" type="button" title="清除检索" aria-label="清除检索" hidden>
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="m3.2 3.2 5.6 5.6M8.8 3.2 3.2 8.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <span class="select-shell shelf-sort-shell">
+                  <select id="shelf-sort-select" class="toolbar-select shelf-sort-select" aria-label="陈列架排序方式">
+                    <option value="custom">自定义排列</option>
+                    <option value="recent">最近浏览</option>
+                    <option value="name">名称排序</option>
+                    <option value="count">照片数量</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="m4.5 6.5 3.5 3 3.5-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <button id="shelf-add-btn" class="shelf-add-btn" type="button" title="选择并收录写真集/设定集文件夹（支持多选）">
+                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <path d="M9 3.75v10.5M3.75 9h10.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                  </svg>
+                  <span>收录文件夹</span>
+                </button>
+              </div>
+            </div>
+            <div id="shelf-filter-empty" class="shelf-filter-empty" role="status" hidden>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="8.6" cy="8.6" r="5" stroke="currentColor" stroke-width="1.2"/>
+                <path d="m12.3 12.3 3.4 3.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+              <p class="shelf-filter-empty-title">没有匹配的陈列项目</p>
+              <p class="shelf-filter-empty-text">换个关键词，或重置检索查看全部陈列。</p>
+              <button id="shelf-filter-reset" class="shelf-filter-reset" type="button">重置检索</button>
+            </div>
+            <div id="shelf-grid" class="shelf-grid" aria-live="polite"></div>
+          </section>
+
+          <section class="recent-section" aria-labelledby="recent-title">
+            <div class="section-heading">
+              <h2 id="recent-title">最近浏览</h2>
+              <span class="section-heading-en">RECENT</span>
+            </div>
+            <div id="recent-list" class="recent-list" aria-live="polite"></div>
+          </section>
+
+          <section class="quick-guide" aria-labelledby="quick-guide-title">
+            <div class="section-heading section-heading--compact">
+              <h2 id="quick-guide-title">核心操作</h2>
+              <span class="section-heading-en">A QUIET QUICKSTART</span>
+            </div>
+            <div class="guide-chips">
+              <span class="guide-chip"><span class="keycap">滚轮</span><span>以指针为中心缩放</span></span>
+              <span class="guide-chip"><span class="keycap">双击 / Z</span><span>100% 原图细节</span></span>
+              <span class="guide-chip"><span class="keycap">← / →</span><span>翻页</span></span>
+              <span class="guide-chip"><span class="keycap">F</span><span>收藏精选</span></span>
+              <span class="guide-chip"><span class="keycap">G / Esc</span><span>返回网格</span></span>
+              <span class="guide-chip"><span class="keycap">?</span><span>随时查看指引</span></span>
+            </div>
+          </section>
+
+          <p class="welcome-footnote">支持 JPG · PNG · WEBP · GIF · AVIF · BMP</p>
+        </div>
+      </section>
+
+      <!-- ── Gallery ─────────────────────────────────────────────────────── -->
+      <section id="gallery-view" class="view gallery-view" aria-labelledby="gallery-title" hidden>
+        <div id="gallery-toolbar" class="gallery-toolbar">
+          <div class="gallery-toolbar-inner">
+            <div class="toolbar-primary">
+              <button id="gallery-back-shelf-btn" class="toolbar-chip toolbar-chip--back" type="button" title="返回陈列架 (Backspace)">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M12.5 5 7.5 10l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>返回陈列架</span>
+              </button>
+
+              <div class="toolbar-field">
+                <label class="toolbar-label" for="collection-select">套图</label>
+                <span class="select-shell">
+                  <select id="collection-select" class="toolbar-select" aria-label="选择套图分组">
+                    <option value="__all__">全部平铺</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="m4.5 6.5 3.5 3 3.5-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+
+              <div class="toolbar-field">
+                <label class="toolbar-label" for="sort-select">排序</label>
+                <span class="select-shell">
+                  <select id="sort-select" class="toolbar-select" aria-label="图片排序方式">
+                    <option value="name">自然顺序</option>
+                    <option value="mtime">修改时间</option>
+                    <option value="size">文件大小</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="m4.5 6.5 3.5 3 3.5-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+
+              <div class="toolbar-field">
+                <label class="toolbar-label" for="anim-style-select">动效</label>
+                <span class="select-shell">
+                  <select id="anim-style-select" class="toolbar-select" aria-label="翻页与进入动画风格">
+                    <option value="book">仿真翻页</option>
+                    <option value="slide">丝滑推拉</option>
+                    <option value="fade">暗房淡融</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="m4.5 6.5 3.5 3 3.5-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </div>
+
+              <button id="recursive-toggle" class="toolbar-chip is-on" type="button" aria-pressed="true" title="扫描时包含子文件夹">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M2.75 5.4c0-.64.52-1.15 1.15-1.15h3.3l1.45 1.65h6.55c.63 0 1.15.51 1.15 1.15v7.55c0 .64-.52 1.15-1.15 1.15H3.9c-.63 0-1.15-.51-1.15-1.15V5.4Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+                  <path d="M10 9.2v4.1m0 0 1.55-1.55M10 13.3l-1.55-1.55" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>扫描子目录</span>
+              </button>
+            </div>
+
+            <div class="toolbar-spacer" aria-hidden="true"></div>
+
+            <div class="toolbar-secondary">
+              <button id="shelf-pin-btn" class="toolbar-chip" type="button" aria-pressed="false" title="在陈列架显示或下架">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 3.75h10a1 1 0 0 1 1 1v12.1l-6-3.4-6 3.4V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+                </svg>
+                <span id="shelf-pin-label">上架陈列</span>
+              </button>
+
+              <button id="filter-fav-btn" class="toolbar-chip toolbar-chip--heart" type="button" aria-pressed="false" title="只显示已收藏的照片">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 16.2s-6.1-3.35-6.1-7.1c0-2.1 1.55-3.6 3.42-3.6 1.1 0 2.05.52 2.68 1.48a3.17 3.17 0 0 1 2.68-1.48c1.87 0 3.42 1.5 3.42 3.6 0 3.75-6.1 7.1-6.1 7.1Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+                </svg>
+                <span>仅看精选</span>
+                <span id="filter-fav-count" class="count-pill" hidden>0</span>
+              </button>
+
+              <button id="export-fav-btn" class="toolbar-chip toolbar-chip--accent" type="button" title="将精选图片导出到新文件夹" disabled>
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M10 2.9v8.4m0 0 3-3m-3 3-3-3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M3.6 12.4v2.25c0 .8.65 1.45 1.45 1.45h9.9c.8 0 1.45-.65 1.45-1.45V12.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+                </svg>
+                <span>导出精选</span>
+              </button>
+
+              <div id="density-control" class="density-control" role="group" aria-label="网格密度">
+                <button id="density-compact" class="density-button" type="button" data-density="compact" title="紧凑网格" aria-label="紧凑网格" aria-pressed="false">
+                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <rect x="2.3" y="2.3" width="4" height="4" rx=".7" fill="currentColor"/>
+                    <rect x="7" y="2.3" width="4" height="4" rx=".7" fill="currentColor" opacity=".55"/>
+                    <rect x="11.7" y="2.3" width="4" height="4" rx=".7" fill="currentColor" opacity=".3"/>
+                    <rect x="2.3" y="7" width="4" height="4" rx=".7" fill="currentColor" opacity=".55"/>
+                    <rect x="7" y="7" width="4" height="4" rx=".7" fill="currentColor" opacity=".3"/>
+                    <rect x="11.7" y="7" width="4" height="4" rx=".7" fill="currentColor" opacity=".18"/>
+                    <rect x="2.3" y="11.7" width="4" height="4" rx=".7" fill="currentColor" opacity=".3"/>
+                    <rect x="7" y="11.7" width="4" height="4" rx=".7" fill="currentColor" opacity=".18"/>
+                    <rect x="11.7" y="11.7" width="4" height="4" rx=".7" fill="currentColor" opacity=".1"/>
+                  </svg>
+                </button>
+                <button id="density-comfortable" class="density-button is-active" type="button" data-density="comfortable" title="舒适网格" aria-label="舒适网格" aria-pressed="true">
+                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <rect x="2.3" y="2.3" width="5.5" height="5.5" rx=".8" fill="currentColor" opacity=".75"/>
+                    <rect x="10.2" y="2.3" width="5.5" height="5.5" rx=".8" fill="currentColor" opacity=".45"/>
+                    <rect x="2.3" y="10.2" width="5.5" height="5.5" rx=".8" fill="currentColor" opacity=".45"/>
+                    <rect x="10.2" y="10.2" width="5.5" height="5.5" rx=".8" fill="currentColor" opacity=".25"/>
+                  </svg>
+                </button>
+                <button id="density-large" class="density-button" type="button" data-density="large" title="大图网格" aria-label="大图网格" aria-pressed="false">
+                  <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <rect x="2.3" y="2.3" width="13.4" height="5.4" rx=".8" fill="currentColor" opacity=".65"/>
+                    <rect x="2.3" y="10.3" width="13.4" height="5.4" rx=".8" fill="currentColor" opacity=".32"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="gallery-scroll" class="gallery-scroll">
+          <div class="gallery-wrap">
+            <header class="gallery-heading">
+              <div class="gallery-heading-copy">
+                <p class="eyebrow">LOCAL COLLECTION</p>
+                <h1 id="gallery-title">全部平铺</h1>
+                <p id="gallery-subtitle" class="gallery-subtitle">正在准备画廊</p>
+              </div>
+              <div class="gallery-stats" aria-label="照片总数">
+                <span id="gallery-total" class="gallery-stat-number">0</span>
+                <span class="gallery-stat-label">PHOTOGRAPHS</span>
+              </div>
+            </header>
+
+            <div id="gallery-grid" class="gallery-grid" data-density="comfortable" role="list" aria-label="照片网格"></div>
+
+            <div id="gallery-empty" class="gallery-empty" hidden>
+              <span class="gallery-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none">
+                  <rect x="6" y="8" width="28" height="24" rx="3" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+                  <circle cx="15" cy="16" r="2.4" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+                  <path d="m9 29 7.2-8 5.2 5.1 3.7-4.1L34 29" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
+                </svg>
+              </span>
+              <h2 id="gallery-empty-title">这里暂时没有照片</h2>
+              <p id="gallery-empty-text">换一个套图分组，或关闭「仅看精选」再试试。</p>
+            </div>
+
+            <div id="gallery-loading" class="gallery-loading" role="status" hidden>
+              <span class="spinner" aria-hidden="true"></span>
+              <span>正在整理这间暗房…</span>
+            </div>
+
+            <footer id="gallery-status" class="gallery-status" role="status" aria-live="polite">
+              <span id="gallery-status-text">准备就绪</span>
+              <span class="gallery-status-separator" aria-hidden="true"></span>
+              <span class="gallery-status-hint">滚轮缩放 · F 收藏 · 双击原图 · Backspace 返回陈列架</span>
+            </footer>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ── Immersive viewer ─────────────────────────────────────────────── -->
+    <section id="viewer-view" class="viewer-view" aria-label="照片查看器" aria-hidden="true" hidden>
+      <header id="viewer-topbar" class="viewer-topbar">
+        <div class="viewer-topbar-left">
+          <button id="viewer-back" class="viewer-button viewer-back" type="button" title="返回网格 (G / Esc)" aria-label="返回网格">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 12H6m0 0 5-5m-5 5 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="tool-label">网格</span>
+          </button>
+
+          <div class="viewer-file-block">
+            <span id="viewer-filename" class="viewer-filename">未选择照片</span>
+            <button id="viewer-counter" class="viewer-counter" type="button" title="跳转到页码 (J / Ctrl+G)" aria-label="跳转到页码">0 / 0</button>
+          </div>
+        </div>
+
+        <div class="viewer-topbar-drag" aria-hidden="true"></div>
+
+        <div class="viewer-topbar-right">
+          <div class="spread-cluster">
+            <button id="spread-toggle" class="viewer-button" type="button" title="单页 / 双页对开 (S)" aria-label="切换双页对开" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3.5 5.5h6.2A2.3 2.3 0 0 1 12 7.8v11a2.3 2.3 0 0 0-2.3-2.3H3.5v-11Zm17 0h-6.2A2.3 2.3 0 0 0 12 7.8v11a2.3 2.3 0 0 1 2.3-2.3h6.2v-11Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              </svg>
+              <span class="tool-label">双页</span>
+            </button>
+
+            <div class="spread-options" role="group" aria-label="双页模式选项">
+              <button id="cover-single-toggle" class="mini-toggle is-on" type="button" title="封面单页对齐" aria-pressed="true">
+                <span class="mini-status-dot" aria-hidden="true"></span>
+                <span class="mini-label">封面单页</span>
+              </button>
+              <button id="reading-direction-toggle" class="mini-toggle" type="button" title="切换翻页方向" aria-label="切换翻页方向">
+                <svg id="reading-direction-icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M14.5 9h-11m0 0 3.5-3.5M3.5 9 7 12.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span id="reading-direction-label" class="mini-label">左翻</span>
+              </button>
+            </div>
+          </div>
+
+          <span class="control-separator" aria-hidden="true"></span>
+
+          <button id="wheel-mode-toggle" class="viewer-button viewer-button--wide" type="button" title="切换滚轮行为" aria-label="切换滚轮行为">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="7.25" y="2.75" width="9.5" height="18.5" rx="4.75" stroke="currentColor" stroke-width="1.35"/>
+              <path d="M12 6.25v3.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            </svg>
+            <span id="wheel-mode-label" class="tool-label">滚轮 · 缩放</span>
+          </button>
+
+          <button id="anim-style-toggle" class="viewer-button viewer-button--wide viewer-button--anim" type="button" title="切换翻页动画风格" aria-label="切换翻页动画风格">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 5.5h5.8A2.2 2.2 0 0 1 13 7.7v10.8a2.2 2.2 0 0 0-2.2-2.2H5V5.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path d="M13 7.7c.7-1.4 2.1-2.2 4-2.2h2v10.8h-2c-1.9 0-3.3.7-4 2.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="anim-style-label" class="tool-label">动效 · 仿真翻页</span>
+          </button>
+
+          <button id="filmstrip-toggle" class="viewer-button" type="button" title="展开 / 收起胶片条 (T)" aria-label="切换胶片条" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2.8" y="5.2" width="18.4" height="13.6" rx="1.7" stroke="currentColor" stroke-width="1.35"/>
+              <path d="M5.25 5.2v13.6M18.75 5.2v13.6M8.25 8.25h7.5v7.5h-7.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".8"/>
+            </svg>
+            <span class="tool-label">胶片</span>
+          </button>
+
+          <button id="rotate-toggle" class="viewer-button" type="button" title="旋转 90° (R)" aria-label="顺时针旋转 90° (R)" data-rotation="0">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M19 8.4a7.6 7.6 0 1 0 .35 6.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+              <path d="M19.4 4.6v4.2h-4.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="tool-label">旋转</span>
+          </button>
+
+          <button id="slideshow-toggle" class="viewer-button" type="button" title="幻灯片播放 (Space)" aria-label="播放幻灯片" aria-pressed="false">
+            <svg class="slideshow-icon slideshow-icon--play" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m9 6.8 8.4 5.2L9 17.2V6.8Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+            </svg>
+            <svg class="slideshow-icon slideshow-icon--pause" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9.25 7v10M14.75 7v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span class="tool-label">放映</span>
+          </button>
+
+          <div class="slideshow-cluster" role="group" aria-label="放映设置">
+            <select id="slideshow-interval-select" class="slideshow-interval-select" title="播放间隔" aria-label="幻灯片播放间隔">
+              <option value="2000">2s</option>
+              <option value="4000" selected>4s</option>
+              <option value="6000">6s</option>
+              <option value="10000">10s</option>
+            </select>
+            <button id="slideshow-random-toggle" class="mini-toggle slideshow-random-toggle" type="button" title="随机播放：关" aria-label="随机播放已关闭" aria-pressed="false">
+              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <path d="M2.5 5.1h2.3c1 0 1.8.45 2.45 1.3l3.5 5.2c.65.85 1.45 1.3 2.45 1.3h2.3m0 0-1.9-1.9m1.9 1.9-1.9 1.9M2.5 12.9h2.3c1 0 1.8-.45 2.45-1.3l.55-.8m4.4-5.7c.65-.85 1.45-1.3 2.45-1.3h2.3m0 0-1.9-1.9m1.9 1.9-1.9 1.9" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="mini-label">随机</span>
+            </button>
+          </div>
+
+          <span class="control-separator" aria-hidden="true"></span>
+
+          <button id="info-toggle" class="viewer-button viewer-icon-button" type="button" title="照片信息 (I)" aria-label="照片信息" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.35"/>
+              <path d="M12 11v5.25M12 7.7v.15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <button id="favorite-toggle" class="viewer-button viewer-icon-button favorite-button" type="button" title="收藏精选 (F)" aria-label="收藏当前照片" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 19.6S4.3 15.2 4.3 9.9c0-2.55 1.9-4.35 4.15-4.35 1.34 0 2.5.65 3.25 1.85a3.87 3.87 0 0 1 3.25-1.85c2.25 0 4.15 1.8 4.15 4.35 0 5.3-7.1 9.7-7.1 9.7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button id="reveal-button" class="viewer-button viewer-icon-button" type="button" title="在资源管理器中定位" aria-label="在资源管理器中定位照片">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3.5 7.25A1.75 1.75 0 0 1 5.25 5.5h4.1l1.9 2h7.5a1.75 1.75 0 0 1 1.75 1.75v8A1.75 1.75 0 0 1 18.75 19h-13A1.75 1.75 0 0 1 4 17.25v-10Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              <path d="M9.5 13.3h5m0 0-1.7-1.7m1.7 1.7-1.7 1.7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button id="viewer-help-button" class="viewer-button viewer-icon-button help-trigger" type="button" title="操作指引 (?)" aria-label="打开操作指引">
+            <span aria-hidden="true">?</span>
+          </button>
+
+          <button id="fullscreen-toggle" class="viewer-button viewer-icon-button" type="button" title="全屏 (F11)" aria-label="进入全屏 (F11)" aria-pressed="false">
+            <svg class="fullscreen-icon fullscreen-icon--enter" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <svg class="fullscreen-icon fullscreen-icon--exit" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 9h5V4m6 5h5V4M4 15h5v5m6-5h5v5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <span class="window-separator" aria-hidden="true"></span>
+
+          <button id="viewer-win-minimize" class="window-button" type="button" title="最小化" aria-label="最小化窗口">
+            <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M2.5 6.25h7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <button id="viewer-win-maximize" class="window-button" type="button" title="最大化" aria-label="最大化窗口">
+            <svg class="window-icon window-icon--maximize" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <rect x="2.5" y="2.5" width="7" height="7" rx=".7" stroke="currentColor" stroke-width="1"/>
+            </svg>
+            <svg class="window-icon window-icon--restore" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M4 3.25V2.7c0-.25.2-.45.45-.45h4.8c.25 0 .45.2.45.45v4.8c0 .25-.2.45-.45.45h-.55" stroke="currentColor" stroke-width="1"/>
+              <rect x="2.25" y="4.25" width="5.5" height="5.5" rx=".7" stroke="currentColor" stroke-width="1"/>
+            </svg>
+          </button>
+
+          <button id="viewer-win-close" class="window-button window-button--close" type="button" title="关闭" aria-label="关闭窗口">
+            <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="m3 3 6 6M9 3 3 9" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="jump-page-popover" class="jump-page-popover" role="dialog" aria-label="跳转到页码" hidden>
+        <label class="jump-page-label" for="jump-page-input">跳至</label>
+        <input id="jump-page-input" class="jump-page-input" type="number" min="1" step="1" inputmode="numeric" autocomplete="off" aria-label="页码">
+        <span id="jump-page-total" class="jump-page-total">/ 0</span>
+        <button id="jump-page-submit" class="jump-page-submit" type="button">跳转</button>
+      </div>
+
+      <div id="viewer-stage" class="viewer-stage">
+        <div id="single-stage" class="single-stage">
+          <img id="viewer-img" class="viewer-img" alt="" draggable="false">
+        </div>
+
+        <div id="spread-stage" class="spread-stage" hidden>
+          <figure id="spread-left" class="spread-page spread-page--left">
+            <img id="spread-left-img" class="spread-img" alt="" draggable="false">
+          </figure>
+          <figure id="spread-right" class="spread-page spread-page--right">
+            <img id="spread-right-img" class="spread-img" alt="" draggable="false">
+          </figure>
+        </div>
+
+        <div id="viewer-loader" class="viewer-loader" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span>正在载入原图</span>
+        </div>
+
+        <button id="nav-prev" class="edge-nav edge-nav--prev" type="button" title="上一张 (← / A)" aria-label="上一张">
+          <span class="edge-nav-disc">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m14.5 6-6 6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+
+        <button id="nav-next" class="edge-nav edge-nav--next" type="button" title="下一张 (→ / D)" aria-label="下一张">
+          <span class="edge-nav-disc">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m9.5 6 6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <div id="zoom-indicator" class="zoom-indicator" aria-live="polite">100%</div>
+
+      <div id="viewer-scrubber" class="viewer-scrubber" hidden>
+        <span id="viewer-scrubber-label" class="viewer-scrubber-label">0 / 0</span>
+        <input id="viewer-scrubber-input" class="viewer-scrubber-input" type="range" min="0" max="0" step="1" value="0" aria-label="页码进度">
+      </div>
+
+      <aside id="info-panel" class="info-panel" aria-label="照片信息" hidden>
+        <div class="info-panel-head">
+          <div>
+            <p class="eyebrow">INFORMATION</p>
+            <h2>照片信息</h2>
+          </div>
+          <button id="info-close" class="panel-close-button" type="button" title="关闭信息" aria-label="关闭照片信息">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="info-single-view" class="info-single-view">
+          <dl class="info-list">
+            <div class="info-row">
+              <dt>文件</dt>
+              <dd id="info-name">—</dd>
+            </div>
+            <div class="info-row">
+              <dt>分辨率</dt>
+              <dd id="info-resolution">—</dd>
+            </div>
+            <div class="info-row">
+              <dt>大小</dt>
+              <dd id="info-size">—</dd>
+            </div>
+            <div class="info-row">
+              <dt>修改时间</dt>
+              <dd id="info-modified">—</dd>
+            </div>
+            <div class="info-row">
+              <dt>套图</dt>
+              <dd id="info-folder">—</dd>
+            </div>
+          </dl>
+
+          <div class="info-path-block">
+            <span class="info-path-label">本地路径</span>
+            <p id="info-path" class="info-path">—</p>
+            <button id="copy-path-btn" class="quiet-button" type="button">复制路径</button>
+          </div>
+
+          <div class="info-actions">
+            <button id="info-reveal" class="quiet-button quiet-button--full" type="button">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3 6.2c0-.7.55-1.25 1.25-1.25H7.5l1.35 1.45h6.9c.7 0 1.25.55 1.25 1.25v7.1c0 .7-.55 1.25-1.25 1.25h-11.5C3.55 16 3 15.45 3 14.75V6.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+              </svg>
+              在资源管理器中显示
+            </button>
+          </div>
+        </div>
+
+        <div id="info-spread-view" class="info-spread-view" hidden>
+          <section class="info-spread-column" aria-label="左页信息">
+            <p class="info-spread-kicker">左页<span class="info-spread-dot" aria-hidden="true"></span></p>
+            <dl class="info-list info-list--spread">
+              <div class="info-row">
+                <dt>文件</dt>
+                <dd id="info-left-name">—</dd>
+              </div>
+              <div class="info-row">
+                <dt>分辨率</dt>
+                <dd id="info-left-resolution">—</dd>
+              </div>
+              <div class="info-row">
+                <dt>大小</dt>
+                <dd id="info-left-size">—</dd>
+              </div>
+              <div class="info-row">
+                <dt>修改时间</dt>
+                <dd id="info-left-modified">—</dd>
+              </div>
+            </dl>
+            <div class="info-path-block">
+              <span class="info-path-label">本地路径</span>
+              <p id="info-left-path" class="info-path">—</p>
+              <button id="copy-left-path-btn" class="quiet-button" type="button">复制路径</button>
+            </div>
+            <button id="reveal-left-btn" class="quiet-button quiet-button--full" type="button">在资源管理器中显示</button>
+          </section>
+
+          <section class="info-spread-column" aria-label="右页信息">
+            <p class="info-spread-kicker">右页<span class="info-spread-dot" aria-hidden="true"></span></p>
+            <dl class="info-list info-list--spread">
+              <div class="info-row">
+                <dt>文件</dt>
+                <dd id="info-right-name">—</dd>
+              </div>
+              <div class="info-row">
+                <dt>分辨率</dt>
+                <dd id="info-right-resolution">—</dd>
+              </div>
+              <div class="info-row">
+                <dt>大小</dt>
+                <dd id="info-right-size">—</dd>
+              </div>
+              <div class="info-row">
+                <dt>修改时间</dt>
+                <dd id="info-right-modified">—</dd>
+              </div>
+            </dl>
+            <div class="info-path-block">
+              <span class="info-path-label">本地路径</span>
+              <p id="info-right-path" class="info-path">—</p>
+              <button id="copy-right-path-btn" class="quiet-button" type="button">复制路径</button>
+            </div>
+            <button id="reveal-right-btn" class="quiet-button quiet-button--full" type="button">在资源管理器中显示</button>
+          </section>
+        </div>
+      </aside>
+
+      <div id="minimap" class="minimap" aria-hidden="true">
+        <div class="minimap-head">
+          <span>NAVIGATOR</span>
+          <span id="minimap-percent">100%</span>
+        </div>
+        <div class="minimap-canvas">
+          <img id="minimap-img" alt="" draggable="false">
+          <div id="minimap-viewport"></div>
+        </div>
+      </div>
+
+      <section id="filmstrip" class="filmstrip" aria-label="胶片条" hidden>
+        <div class="filmstrip-head">
+          <span class="filmstrip-title">FILMSTRIP</span>
+          <span id="filmstrip-index" class="filmstrip-index">0 / 0</span>
+          <button id="filmstrip-close" class="filmstrip-close" type="button" title="收起胶片条" aria-label="收起胶片条">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m5 12 5-5 5 5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        <div id="filmstrip-track" class="filmstrip-track"></div>
+      </section>
+    </section>
+
+    <!-- ── Guide ─────────────────────────────────────────────────────────── -->
+    <div id="guide-modal" class="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title" hidden>
+      <div class="guide-backdrop" data-close-guide></div>
+      <section class="guide-card">
+        <header class="guide-head">
+          <div>
+            <p class="eyebrow">A QUIET REFERENCE</p>
+            <h2 id="guide-title">操作指引</h2>
+          </div>
+          <button id="guide-close" class="panel-close-button" type="button" title="关闭指引 (Esc)" aria-label="关闭操作指引">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </header>
+
+        <p class="guide-lead">所有操作都可以安静地完成。按 <kbd>?</kbd> 或 <kbd>H</kbd> 随时打开或收起这张卡片。</p>
+
+        <div class="guide-sections">
+          <section class="guide-section">
+            <div class="guide-section-number">01</div>
+            <h3>浏览与导航</h3>
+            <dl class="shortcut-list">
+              <div class="shortcut-row"><dt><kbd>←</kbd><kbd>→</kbd><span class="shortcut-or">/</span><kbd>A</kbd><kbd>D</kbd></dt><dd>上一张 / 下一张</dd></div>
+              <div class="shortcut-row"><dt><kbd>G</kbd><span class="shortcut-or">/</span><kbd>Esc</kbd></dt><dd>返回网格</dd></div>
+              <div class="shortcut-row"><dt><kbd>Backspace</kbd><span class="shortcut-or">/</span><kbd>Alt</kbd><kbd>←</kbd></dt><dd>返回陈列架</dd></div>
+              <div class="shortcut-row"><dt><kbd>S</kbd></dt><dd>单页 / 双页对开</dd></div>
+              <div class="shortcut-row"><dt><kbd>T</kbd></dt><dd>展开 / 收起胶片条</dd></div>
+              <div class="shortcut-row"><dt><span class="keycap">左右边缘</span></dt><dd>柔和翻页</dd></div>
+            </dl>
+          </section>
+
+          <section class="guide-section">
+            <div class="guide-section-number">02</div>
+            <h3>细节放大</h3>
+            <dl class="shortcut-list">
+              <div class="shortcut-row"><dt><span class="keycap">滚轮</span></dt><dd>以指针为中心无级缩放</dd></div>
+              <div class="shortcut-row"><dt><kbd>双击</kbd><span class="shortcut-or">/</span><kbd>Z</kbd></dt><dd>自适应 / 100% 原图</dd></div>
+              <div class="shortcut-row"><dt><kbd>R</kbd><span class="shortcut-or">/</span><kbd>Shift</kbd><kbd>R</kbd></dt><dd>顺时针 / 逆时针旋转 90°</dd></div>
+              <div class="shortcut-row"><dt><kbd>J</kbd><span class="shortcut-or">/</span><kbd>Ctrl</kbd><kbd>G</kbd></dt><dd>跳转到指定页码</dd></div>
+              <div class="shortcut-row"><dt><span class="keycap">按住拖拽</span></dt><dd>放大后平移画面</dd></div>
+              <div class="shortcut-row"><dt><span class="keycap">右下导航图</span></dt><dd>点击或拖动定位</dd></div>
+              <div class="shortcut-row"><dt><kbd>I</kbd></dt><dd>文件名、分辨率与路径</dd></div>
+            </dl>
+          </section>
+
+          <section class="guide-section">
+            <div class="guide-section-number">03</div>
+            <h3>精选与模式</h3>
+            <dl class="shortcut-list">
+              <div class="shortcut-row"><dt><kbd>F</kbd></dt><dd>标记 / 取消精选</dd></div>
+              <div class="shortcut-row"><dt><kbd>Space</kbd></dt><dd>播放 / 暂停幻灯片</dd></div>
+              <div class="shortcut-row"><dt><kbd>F11</kbd></dt><dd>进入 / 退出全屏</dd></div>
+              <div class="shortcut-row"><dt><kbd>?</kbd><span class="shortcut-or">/</span><kbd>H</kbd></dt><dd>打开 / 收起本指引</dd></div>
+              <div class="shortcut-row"><dt><span class="keycap">滚轮模式</span></dt><dd>缩放或翻页一键切换</dd></div>
+              <div class="shortcut-row"><dt><span class="keycap">静止 2 秒</span></dt><dd>工具栏与指针自动隐去</dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <footer class="guide-foot">
+          <span class="guide-foot-mark" aria-hidden="true"></span>
+          <span>移动鼠标唤醒控制栏 · <kbd>Esc</kbd> 关闭卡片</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ── Global drag & drop ────────────────────────────────────────────── -->
+    <div id="drop-overlay" class="drop-overlay" aria-hidden="true" hidden>
+      <div class="drop-overlay-plate">
+        <span class="drop-overlay-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M7 16.5A3.5 3.5 0 0 1 10.5 13h7.6l3.2 3.6H37.5A3.5 3.5 0 0 1 41 20.1v15.4a3.5 3.5 0 0 1-3.5 3.5h-27A3.5 3.5 0 0 1 7 35.5v-19Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M24 22v8m0 0 3.2-3.2M24 30l-3.2-3.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <p class="drop-overlay-kicker">DROP TO OPEN</p>
+        <h2>松手，打开这间暗房</h2>
+        <p>松手打开并自动收入陈列架（支持多选文件夹）</p>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
